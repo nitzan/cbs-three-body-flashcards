@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three-Body Problem — CBS 2026 Study Cards</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a22;
+    --surface2: #22222e;
+    --border: #2e2e3e;
+    --accent: #c0392b;
+    --accent2: #8b2fc9;
+    --text: #e8e8f0;
+    --muted: #7a7a9a;
+    --green: #27ae60;
+    --tag-bg: #1e1e2e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Georgia', serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 1.3rem;
+    font-weight: normal;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+  header .subtitle {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-family: 'Helvetica Neue', sans-serif;
+  }
+
+  /* ── CONTROLS ── */
+  .controls {
+    padding: 16px 32px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: 'Helvetica Neue', sans-serif;
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .spacer { flex: 1; }
+  .ctrl-btn {
+    padding: 7px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: 'Helvetica Neue', sans-serif;
+    transition: background 0.15s;
+  }
+  .ctrl-btn:hover { background: var(--border); }
+
+  /* ── PROGRESS ── */
+  .progress-bar-wrap {
+    padding: 10px 32px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.3s;
+    width: 0%;
+  }
+  .progress-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: 'Helvetica Neue', sans-serif;
+    white-space: nowrap;
+  }
+
+  /* ── CARD ARENA ── */
+  .arena {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 24px 60px;
+    min-height: calc(100vh - 180px);
+  }
+
+  /* ── CARD ── */
+  .card-wrap {
+    perspective: 1400px;
+    width: 100%;
+    max-width: 680px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-inner {
+    position: relative;
+    width: 100%;
+    min-height: 320px;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    width: 100%;
+    min-height: 320px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 44px;
+    gap: 18px;
+  }
+  .card-front {
+    background: var(--surface);
+  }
+  .card-back {
+    background: var(--surface2);
+    transform: rotateY(180deg);
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding: 36px 44px;
+  }
+
+  .card-tag {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'Helvetica Neue', sans-serif;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    align-self: flex-start;
+  }
+  .card-front .card-tag { align-self: center; }
+
+  .card-question {
+    font-size: 1.5rem;
+    line-height: 1.45;
+    text-align: center;
+    color: var(--text);
+    font-weight: normal;
+  }
+  .card-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: 'Helvetica Neue', sans-serif;
+    margin-top: 8px;
+  }
+
+  .card-answer-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: 'Helvetica Neue', sans-serif;
+    margin-bottom: 6px;
+  }
+  .card-answer {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .card-answer ul {
+    padding-left: 20px;
+    margin-top: 8px;
+  }
+  .card-answer li {
+    margin-bottom: 6px;
+  }
+  .card-answer strong {
+    color: #e0c080;
+  }
+  .card-answer em {
+    color: #9eb8e0;
+    font-style: normal;
+  }
+
+  /* ── NAV ── */
+  .nav-row {
+    display: flex;
+    gap: 14px;
+    margin-top: 32px;
+    align-items: center;
+  }
+  .nav-btn {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .nav-btn:hover { background: var(--border); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .self-assess {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .assess-btn {
+    padding: 8px 22px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-family: 'Helvetica Neue', sans-serif;
+    transition: all 0.15s;
+  }
+  .assess-btn.knew { color: var(--green); border-color: var(--green); }
+  .assess-btn.knew:hover { background: var(--green); color: #000; }
+  .assess-btn.missed { color: var(--accent); border-color: var(--accent); }
+  .assess-btn.missed:hover { background: var(--accent); color: #fff; }
+
+  /* ── DONE STATE ── */
+  .done-screen {
+    text-align: center;
+    max-width: 480px;
+    padding: 60px 24px;
+  }
+  .done-screen h2 { font-size: 1.8rem; font-weight: normal; margin-bottom: 16px; }
+  .done-screen p { color: var(--muted); line-height: 1.7; margin-bottom: 28px; font-family: 'Helvetica Neue', sans-serif; }
+  .done-score {
+    font-size: 3.5rem;
+    font-weight: bold;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 24px;
+  }
+  .restart-btn {
+    padding: 12px 32px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-family: 'Helvetica Neue', sans-serif;
+  }
+  .restart-btn:hover { opacity: 0.85; }
+
+  .card-counter {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-family: 'Helvetica Neue', sans-serif;
+    margin-top: 6px;
+  }
+
+  .flip-cue {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'Helvetica Neue', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Three-Body Problem &nbsp;&mdash;&nbsp; Critical Business School 2026</h1>
+  <span class="subtitle">Study cards · Sam Spurlin</span>
+</header>
+
+<div class="controls" id="controls">
+  <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">All</button>
+  <button class="filter-btn" data-filter="Three-Body Problem" onclick="setFilter('Three-Body Problem')">The Three-Body Problem</button>
+  <button class="filter-btn" data-filter="Polycrisis" onclick="setFilter('Polycrisis')">Polycrisis &amp; Complexity</button>
+  <button class="filter-btn" data-filter="Entropy & Attention" onclick="setFilter('Entropy &amp; Attention')">Entropy &amp; Attention</button>
+  <button class="filter-btn" data-filter="The Operating System" onclick="setFilter('The Operating System')">The Operating System</button>
+  <button class="filter-btn" data-filter="OS Canvas" onclick="setFilter('OS Canvas')">OS Canvas Dimensions</button>
+  <div class="spacer"></div>
+  <button class="ctrl-btn" onclick="shuffleCards()">Shuffle</button>
+  <button class="ctrl-btn" onclick="restartDeck()">Restart</button>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="progress-label" id="progressLabel">0 / 0</span>
+</div>
+
+<div class="arena" id="arena">
+  <div class="card-wrap" id="cardWrap" onclick="flipCard()">
+    <div class="card-inner" id="cardInner">
+      <div class="card-face card-front" id="cardFront">
+        <span class="card-tag" id="frontTag"></span>
+        <div class="card-question" id="cardQuestion"></div>
+        <div class="flip-cue">tap to reveal answer</div>
+      </div>
+      <div class="card-face card-back" id="cardBack">
+        <span class="card-tag" id="backTag"></span>
+        <div class="card-answer-label">Answer</div>
+        <div class="card-answer" id="cardAnswer"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-counter" id="cardCounter"></div>
+
+  <div class="self-assess" id="selfAssess" style="display:none">
+    <button class="assess-btn knew" onclick="assess(true)">Got it</button>
+    <button class="assess-btn missed" onclick="assess(false)">Review again</button>
+  </div>
+
+  <div class="nav-row">
+    <button class="nav-btn" id="prevBtn" onclick="prevCard()">&#8592;</button>
+    <button class="nav-btn" id="nextBtn" onclick="nextCard()">&#8594;</button>
+  </div>
+
+  <div class="done-screen" id="doneScreen" style="display:none">
+    <div class="done-score" id="doneScore"></div>
+    <h2>Deck complete</h2>
+    <p id="doneMessage"></p>
+    <button class="restart-btn" onclick="restartDeck()">Go again</button>
+  </div>
+</div>
+
+<script>
+// ────────────────────────────────────────
+// CARD DATA
+// ────────────────────────────────────────
+const ALL_CARDS = [
+
+  // ── SESSION 1: THE THREE-BODY PROBLEM ──
+  {
+    session: "Three-Body Problem",
+    q: "What is the Three-Body Problem in physics?",
+    a: `<strong>Three-Body Problem (Physics):</strong> When three massive bodies interact gravitationally, their motion becomes <em>chaotic and unpredictable</em> — no closed-form solution exists.<ul><li>Two bodies: stable, predictable orbits (solvable)</li><li>Three bodies: exponential sensitivity to initial conditions</li><li>Small perturbations cascade into radically different futures</li></ul>The problem was first formalized by Henri Poincaré and is a foundational concept in complexity theory.`
+  },
+  {
+    session: "Three-Body Problem",
+    q: "How does the Three-Body Problem apply as an organizational and societal metaphor?",
+    a: `We live inside a <strong>Three-Body Problem</strong> — three interacting systems pulling at each other, producing chaotic, unpredictable outcomes:<ul><li><strong>Meta (Societal):</strong> political systems, climate, global economies, cultural shifts</li><li><strong>Meso (Organizational):</strong> companies, institutions, teams, industries</li><li><strong>Micro (Individual):</strong> personal identity, attention, meaning, health</li></ul>No level can be understood in isolation. Change at one level reverberates through all others.`
+  },
+  {
+    session: "Three-Body Problem",
+    q: "What are the three levels of the Three-Body framework? Give an example of how they interact.",
+    a: `<ul><li><strong>Meta (Societal):</strong> AI disruption, political polarization, climate breakdown</li><li><strong>Meso (Organizational):</strong> companies struggling to adapt their structures and cultures</li><li><strong>Micro (Individual):</strong> workers experiencing burnout, loss of purpose, cognitive overload</li></ul><em>Example interaction:</em> Societal distrust (Meta) erodes institutional legitimacy (Meso), which increases individual anxiety and disengagement (Micro) — which in turn weakens collective action at the societal level.`
+  },
+  {
+    session: "Three-Body Problem",
+    q: "What makes complex adaptive systems different from complicated or simple systems?",
+    a: `<ul><li><strong>Simple:</strong> clear cause-effect, repeatable solutions (baking a cake)</li><li><strong>Complicated:</strong> many parts, expertise needed, but knowable (a rocket engine)</li><li><strong>Complex Adaptive:</strong> <em>emergent</em> — outcomes arise from interactions, not design; cannot be fully predicted or controlled (an ecosystem, a market, a culture)</li></ul>Organizations are <strong>complex adaptive systems</strong> — attempts to "fix" them like machines often make things worse.`
+  },
+  {
+    session: "Three-Body Problem",
+    q: "Why is the Three-Body Problem an apt metaphor for the current moment in history?",
+    a: `Because we are experiencing <strong>simultaneous turbulence</strong> at all three levels:<ul><li>Societal: geopolitical instability, climate, AI acceleration</li><li>Organizational: crisis of trust, purpose, and authority in institutions</li><li>Individual: epidemic of burnout, disconnection, and meaning-seeking</li></ul>Like gravitational bodies, these forces <em>amplify each other</em>. A leadership framework built for a complicated world cannot navigate a complex one.`
+  },
+
+  // ── SESSION 2: POLYCRISIS ──
+  {
+    session: "Polycrisis",
+    q: "What is a polycrisis?",
+    a: `A <strong>polycrisis</strong> is a cluster of <em>related global crises</em> that reinforce and amplify each other, producing a total impact greater than the sum of each individual crisis.<ul><li>Coined by historian Adam Tooze and economist Jean-Claude Juncker</li><li>Key feature: crises <em>interact</em> — solving one exacerbates another</li><li>Change outpaces comprehension; reality exceeds imagination</li></ul>Examples: pandemic + supply chain collapse + climate + geopolitical conflict happening simultaneously.`
+  },
+  {
+    session: "Polycrisis",
+    q: "What is the relationship between societal complexity and fragility?",
+    a: `Societies solve problems by <strong>adding complexity</strong> — more laws, technologies, institutions, specialists. But each layer has an <em>energetic cost</em> to maintain.<ul><li>Past a threshold, complexity becomes <strong>a source of fragility</strong> rather than resilience</li><li>Systems become brittle — interdependencies mean a failure anywhere propagates everywhere</li><li>The very solutions we applied to yesterday's problems become tomorrow's problems</li></ul>This is why a polycrisis can feel <em>unsolvable</em> — the tools we reach for are part of the problem.`
+  },
+  {
+    session: "Polycrisis",
+    q: "How does \"change outpacing comprehension\" show up at the Meta, Meso, and Micro levels?",
+    a: `<ul><li><strong>Meta:</strong> geopolitical and technological change moves faster than policy or cultural adaptation</li><li><strong>Meso:</strong> organizations can't restructure fast enough to respond to market or societal shifts; strategy becomes obsolete before execution</li><li><strong>Micro:</strong> individuals face cognitive overload — too many inputs, too much uncertainty, not enough time to integrate meaning</li></ul>When the gap between rate-of-change and rate-of-comprehension widens, <em>anxiety and paralysis</em> increase at every level.`
+  },
+  {
+    session: "Polycrisis",
+    q: "What does the polycrisis concept imply for how leaders should think and act?",
+    a: `<ul><li><strong>Stop seeking certainty</strong> — the future is genuinely unknowable in complex systems</li><li><strong>Build for adaptability</strong> — not optimization of a fixed strategy, but capacity to sense and respond</li><li><strong>Work across levels</strong> — individual thriving, organizational health, and societal wellbeing are interconnected</li><li><strong>Embrace emergence</strong> — solutions will arise from experimentation, not planning alone</li></ul>The leader's job shifts from <em>directing</em> to <em>creating conditions</em> for adaptive response.`
+  },
+
+  // ── SESSION 3: ENTROPY & ATTENTION ──
+  {
+    session: "Entropy & Attention",
+    q: "What is entropy, and how does it apply to organizations and individuals?",
+    a: `<strong>Entropy</strong> (from thermodynamics): the natural tendency of systems to move from <em>order toward disorder</em> without an input of energy.<ul><li><strong>Meta:</strong> institutional decay, erosion of shared norms and trust</li><li><strong>Meso:</strong> bureaucratic drift, goal displacement, team fragmentation, loss of clarity</li><li><strong>Micro:</strong> cognitive fragmentation, distraction, loss of purpose, burnout</li></ul>Without deliberate effort, all systems — physical, organizational, individual — trend toward increasing disorder.`
+  },
+  {
+    session: "Entropy & Attention",
+    q: "How is attention an antidote to entropy?",
+    a: `<strong>Attention</strong> is the mechanism by which we introduce energy into a system to counter disorder:<ul><li>What we attend to, we can <em>understand, shape, and act upon</em></li><li>Sustained attention creates <em>coherence</em> — it brings disparate elements into meaningful relation</li><li>At the individual level: attention → meaning → vitality (the antidote to existential entropy)</li><li>At the org level: collective attention → alignment → effective action</li></ul>The scarcest resource in modern life is not time but <em>quality attention</em>.`
+  },
+  {
+    session: "Entropy & Attention",
+    q: "What is Viktor Frankl's central insight in Man's Search for Meaning, and how does it connect to the course?",
+    a: `Frankl's insight: even in the most extreme circumstances (the Nazi concentration camps), humans can <em>choose their response</em> — the last of human freedoms.<ul><li>Meaning is not found but <strong>created through attention and choice</strong></li><li>The loss of meaning is a form of psychological entropy — <em>existential vacuum</em></li><li>Connection to Three-Body: at the Micro level, the antidote to entropy is the <strong>active construction of meaning</strong> through how we direct our attention</li></ul>Between stimulus and response there is space. In that space lies our freedom.`
+  },
+  {
+    session: "Entropy & Attention",
+    q: "What is \"Flow\" (Csikszentmihalyi), and why is it relevant to entropy and attention?",
+    a: `<strong>Flow</strong>: the state of optimal experience — complete absorption in a challenging activity where skill meets challenge.<ul><li>Flow requires <em>total attention</em>: no cognitive bandwidth left for distraction</li><li>In flow, the experience of time, self-consciousness, and anxiety disappear</li><li>Flow represents <strong>maximum coherence of attention</strong> — the opposite of entropic distraction</li><li>Relevance: designing work, teams, and systems that enable flow is a way of <em>engineering against entropy</em> at the Micro level</li></ul>`
+  },
+  {
+    session: "Entropy & Attention",
+    q: "How does entropy show up differently at the Meta, Meso, and Micro levels? Give specific examples.",
+    a: `<ul><li><strong>Meta (Societal entropy):</strong> political polarization, collapse of shared epistemic frameworks ("we can't agree on facts"), erosion of civic trust</li><li><strong>Meso (Organizational entropy):</strong> unclear roles, proliferating meetings without decisions, strategy documents no one reads, loss of shared purpose</li><li><strong>Micro (Individual entropy):</strong> constant task-switching, social media fragmentation of attention, lack of meaning at work, chronic stress</li></ul>A question for each level: <em>where is energy bleeding away, and what form of attention could restore coherence?</em>`
+  },
+
+  // ── SESSIONS 5–6: THE OPERATING SYSTEM ──
+  {
+    session: "The Operating System",
+    q: "What is an Organizational Operating System (OS)?",
+    a: `An organization's <strong>OS</strong> is the often-invisible set of <em>principles, beliefs, and practices</em> that shape how work actually gets done:<ul><li>How decisions are made (and by whom)</li><li>How people are rewarded, recognized, and developed</li><li>How information flows (or doesn't)</li><li>What behaviors are rewarded vs. punished in practice</li></ul>Like software running beneath the user interface, the OS is mostly invisible — yet it determines everything. <em>"The problem isn't your people. It's your operating system."</em> — Aaron Dignan`
+  },
+  {
+    session: "The Operating System",
+    q: "What is an Individual OS, and why does it matter?",
+    a: `Each person runs on a personal OS — the <strong>habitual patterns, beliefs, and practices</strong> that govern how they show up:<ul><li>How they make decisions under pressure</li><li>How they relate to authority and autonomy</li><li>How they manage energy and attention</li><li>What they believe about their own potential and the nature of others</li></ul>Becoming more <em>deliberate</em> about your individual OS — questioning defaults and running experiments — is the Micro-level application of the course.`
+  },
+  {
+    session: "The Operating System",
+    q: "What does it mean for an OS to be \"People Positive\"?",
+    a: `<strong>People Positive</strong> is a foundational OS principle:<ul><li>Default assumption that <em>people are capable, motivated, and trustworthy</em> — not that they need to be managed, watched, or incentivized into compliance</li><li>Contrast: most traditional org OSes run on a <em>people-skeptical</em> assumption (command-and-control, surveillance, micro-management)</li><li>People Positive doesn't mean naive — it means starting from trust and adjusting, rather than starting from suspicion</li></ul>It's the humanistic alternative to the "rational economic actor" model of organizations.`
+  },
+  {
+    session: "The Operating System",
+    q: "What does it mean for an OS to be \"Complexity Conscious\"?",
+    a: `<strong>Complexity Conscious</strong> means designing and leading as if <em>organizations are complex adaptive systems</em>, not machines:<ul><li>Emergence over planning: outcomes arise from interactions, not directives</li><li>Experimentation over optimization: run small bets, learn fast</li><li>Distributed over centralized: push authority to where information lives</li><li>Iteration over perfection: release, sense, adapt</li></ul>A Complexity Conscious OS resists the urge to "fix" everything from the top and instead <em>creates conditions</em> for the system to self-organize toward better outcomes.`
+  },
+  {
+    session: "The Operating System",
+    q: "What is Deliberate Experimentation in the context of organizational OS design?",
+    a: `Instead of random mutation or planned transformation, <strong>Deliberate Experimentation</strong> means:<ul><li>Choosing specific dimensions of your OS to <em>question and test</em></li><li>Designing small, safe-to-fail experiments to probe new ways of working</li><li>Observing what works and <em>amplifying</em> it; noticing what doesn't and <em>dampening</em> it</li><li>Letting successful experiments become new norms, defaults, and practices</li></ul>It's evolution made conscious — applying the logic of biological adaptation to organizational design.`
+  },
+  {
+    session: "The Operating System",
+    q: "What is the core question to ask when assessing any OS dimension?",
+    a: `For every dimension of your OS, ask three questions:<ul><li><strong>What do we believe?</strong> What are our principles and assumptions in this area?</li><li><strong>What do we actually do?</strong> What are our current practices — regardless of what we say?</li><li><strong>Are they serving us?</strong> Are our beliefs and practices producing the outcomes we want?</li></ul>The gap between <em>espoused values</em> and <em>actual practices</em> is where most organizational dysfunction lives.`
+  },
+
+  // ── OS CANVAS DIMENSIONS ──
+  {
+    session: "OS Canvas",
+    q: "OS Canvas · Purpose\n\nWhat does this dimension ask about an organization?",
+    a: `<strong>Purpose: How we orient and steer</strong><ul><li>What is the <em>reason for being</em> at the heart of this organization?</li><li>What problem do we exist to solve, and for whom?</li><li>How does purpose filter daily decisions, priorities, and tradeoffs?</li><li>Is our stated purpose <em>lived</em>, or is it words on a wall?</li></ul>Without a clear, compelling purpose, organizations default to self-perpetuation. Purpose is the gravitational center that gives direction to everything else in the OS.`
+  },
+  {
+    session: "OS Canvas",
+    q: "OS Canvas · Authority\n\nWhat does this dimension ask about an organization?",
+    a: `<strong>Authority: How we share power and make decisions</strong><ul><li>Who has the right to make which decisions?</li><li>Is authority concentrated or distributed?</li><li>Are decision rights <em>explicit</em> or ambiguous?</li><li>What happens when someone makes a decision that others disagree with?</li></ul>Most organizational dysfunction can be traced to <em>unclear or misaligned authority</em>. Getting this right — who decides what, with what information and accountability — is foundational to organizational health.`
+  },
+  {
+    session: "OS Canvas",
+    q: "OS Canvas · Structure\n\nWhat does this dimension ask about an organization?",
+    a: `<strong>Structure: How we organize and team</strong><ul><li>What is the anatomy of the organization — formal and informal?</li><li>How are teams formed, disbanded, and connected?</li><li>What <em>value-creation networks</em> exist inside and across the org?</li><li>Does structure serve the work, or does the work serve the structure?</li></ul>Traditional org charts capture hierarchy, not how work actually flows. Understanding both the <em>formal</em> and <em>emergent</em> structure is essential to seeing the real OS.`
+  },
+  {
+    session: "OS Canvas",
+    q: "OS Canvas · Strategy\n\nWhat does this dimension ask about an organization?",
+    a: `<strong>Strategy: How we plan and prioritize</strong><ul><li>How do we identify what matters most?</li><li>How do we develop, refine, and refresh strategy — and how often?</li><li>How does strategy filter and steer day-to-day decisions?</li><li>Is strategy <em>emergent</em> or imposed? Participatory or top-down?</li></ul>In complex environments, strategy can't be a 5-year plan. It's more like a <em>navigational orientation</em> — directional enough to align action, flexible enough to respond to what's learned.`
+  },
+  {
+    session: "OS Canvas",
+    q: "OS Canvas · Resources\n\nWhat does this dimension ask about an organization?",
+    a: `<strong>Resources: How we invest time and money</strong><ul><li>How is capital — financial, human, spatial — allocated?</li><li>Who controls resource decisions, and how transparent is the process?</li><li>Do resource flows <em>match stated priorities</em>?</li><li>How quickly can resources be redeployed to new opportunities or problems?</li></ul>Budget and staffing decisions reveal the <em>true</em> organizational priorities — often in stark contrast to what's written in strategy documents.`
+  },
+  {
+    session: "OS Canvas",
+    q: "OS Canvas · Information\n\nWhat does this dimension ask about an organization?",
+    a: `<strong>Information: How we share and use data</strong><ul><li>What information flows freely, and what is hoarded or siloed?</li><li>Who has access to what, and why?</li><li>Is information used for <em>learning and adaptation</em> or for surveillance and control?</li><li>How do signals from the environment get processed and acted upon?</li></ul>Organizations that restrict information flow tend to concentrate power and create blind spots. <em>Radical transparency</em> is a hallmark of high-trust, complexity-conscious OSes.`
+  },
+  {
+    session: "OS Canvas",
+    q: "OS Canvas · Membership\n\nWhat does this dimension ask about an organization?",
+    a: `<strong>Membership: How we define and cultivate relationships</strong><ul><li>What are the conditions for entering, inhabiting, and leaving this organization?</li><li>What does it mean to belong here?</li><li>How do we onboard people into the culture and OS?</li><li>How do we handle exits — with grace or dysfunction?</li></ul>Membership practices encode the organization's deepest assumptions about <em>who matters</em> and <em>how people are valued</em>. They are often the first and last impression a person has of the OS.`
+  },
+  {
+    session: "OS Canvas",
+    q: "OS Canvas · Mastery\n\nWhat does this dimension ask about an organization?",
+    a: `<strong>Mastery: How we grow and mature</strong><ul><li>How does the organization invest in developing people's skills and capabilities?</li><li>Is growth <em>self-directed</em> or managed from above?</li><li>How is learning embedded in the workflow — or separated from it?</li><li>What do we believe about human potential and growth?</li></ul>In a People Positive OS, mastery is assumed to be intrinsically motivating. People want to grow; the OS either enables or obstructs that.`
+  },
+  {
+    session: "OS Canvas",
+    q: "OS Canvas · Compensation\n\nWhat does this dimension ask about an organization?",
+    a: `<strong>Compensation: How we pay and provide</strong><ul><li>What is the philosophy behind how people are paid?</li><li>Are pay structures transparent? Equitable? Participatory?</li><li>What behaviors and outcomes does our compensation system <em>actually reward</em>?</li><li>How does compensation relate to our values and purpose?</li></ul>Compensation is among the most powerful OS signals — it communicates what is <em>truly</em> valued, regardless of what leaders say. Misaligned compensation creates persistent organizational contradictions.`
+  },
+  {
+    session: "OS Canvas",
+    q: "OS Canvas · Workflow\n\nWhat does this dimension ask about an organization?",
+    a: `<strong>Workflow: How we create and deliver value</strong><ul><li>What is our core value-creation process, and how does work actually flow?</li><li>Where are the bottlenecks, handoffs, and sources of waste?</li><li>How do we coordinate across teams and functions?</li><li>How responsive is our workflow to changing conditions?</li></ul>Workflow design determines whether an organization is <em>fast and adaptive</em> or <em>slow and bureaucratic</em>. It's where strategy meets execution.`
+  },
+  {
+    session: "OS Canvas",
+    q: "OS Canvas · Meetings & Rituals\n\nWhat does this dimension ask about an organization?",
+    a: `<strong>Meetings & Rituals: How we gather and communicate</strong><ul><li>What meetings exist, and do they actually serve a clear purpose?</li><li>What rituals — formal and informal — shape culture and reinforce values?</li><li>Are gatherings energizing or draining?</li><li>How is <em>asynchronous</em> communication handled?</li></ul>The meeting culture is one of the most visible and felt aspects of any OS. Dysfunctional meetings are often a symptom of deeper issues: unclear authority, poor information flow, or lack of psychological safety.`
+  },
+  {
+    session: "OS Canvas",
+    q: "OS Canvas · Culture & Environment\n\nWhat does this dimension ask about an organization?",
+    a: `<strong>Culture & Environment: How we feel and act together</strong><ul><li>What behaviors are normalized — regardless of what's officially espoused?</li><li>How does the physical or digital environment shape behavior and connection?</li><li>What is it like to be a newcomer here? An outsider?</li><li>How does the culture handle conflict, failure, and vulnerability?</li></ul>Culture is the <em>emergent property</em> of all the other OS dimensions interacting. You can't directly change culture — you change the OS, and culture follows.`
+  },
+
+  // ── SYNTHESIS ──
+  {
+    session: "The Operating System",
+    q: "How do the Three-Body Problem, entropy, and the OS Canvas connect into a single framework?",
+    a: `<ul><li><strong>Diagnosis (Three-Body):</strong> We live in a complex, chaotic, multi-level system — prediction and control are impossible</li><li><strong>Problem (Entropy):</strong> Without deliberate energy, all levels drift toward disorder — organizations decay, individuals burn out, societies fragment</li><li><strong>Antidote (Attention):</strong> Directed, quality attention at each level counters entropy and creates coherence</li><li><strong>Tool (OS Canvas):</strong> A structured lens for applying deliberate attention to organizational design — making the invisible OS visible and improvable</li></ul>The course arc: <em>recognize the complexity → understand the forces → choose where to direct attention → design experiments → iterate</em>.`
+  },
+  {
+    session: "Entropy & Attention",
+    q: "What does it mean to bring attention to the Meta, Meso, and Micro levels simultaneously?",
+    a: `Most interventions fail because they address only one level:<ul><li>Individual coaching without changing the system = re-traumatizing well-intentioned people</li><li>Org redesign without attending to culture and individual readiness = structural change that doesn't stick</li><li>Policy without addressing organizational and individual capacity = implementation failure</li></ul><strong>Integrated attention</strong> asks: how does a change here ripple to other levels? How do I create coherence <em>across</em> levels, not just within one? This is the practice of <em>systems thinking</em> made actionable.`
+  }
+];
+
+// ────────────────────────────────────────
+// STATE
+// ────────────────────────────────────────
+let deck = [...ALL_CARDS];
+let idx = 0;
+let flipped = false;
+let knew = 0;
+let total = 0;
+let currentFilter = 'all';
+
+function buildDeck(filter) {
+  if (filter === 'all') deck = [...ALL_CARDS];
+  else deck = ALL_CARDS.filter(c => c.session === filter);
+  idx = 0;
+  knew = 0;
+  total = 0;
+  flipped = false;
+  showCard();
+  updateProgress();
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.filter === f);
+  });
+  buildDeck(f);
+}
+
+function shuffleCards() {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  idx = 0;
+  knew = 0;
+  total = 0;
+  flipped = false;
+  document.getElementById('doneScreen').style.display = 'none';
+  document.getElementById('cardWrap').style.display = 'block';
+  document.getElementById('selfAssess').style.display = 'none';
+  document.getElementById('cardInner').classList.remove('flipped');
+  showCard();
+  updateProgress();
+}
+
+function restartDeck() {
+  idx = 0;
+  knew = 0;
+  total = 0;
+  flipped = false;
+  document.getElementById('doneScreen').style.display = 'none';
+  document.getElementById('cardWrap').style.display = 'block';
+  document.getElementById('selfAssess').style.display = 'none';
+  document.getElementById('cardInner').classList.remove('flipped');
+  showCard();
+  updateProgress();
+}
+
+function showCard() {
+  if (idx >= deck.length) {
+    showDone();
+    return;
+  }
+  const card = deck[idx];
+  document.getElementById('frontTag').textContent = card.session;
+  document.getElementById('backTag').textContent = card.session;
+  document.getElementById('cardQuestion').innerHTML = card.q.replace(/\n/g, '<br>');
+  document.getElementById('cardAnswer').innerHTML = card.a;
+  document.getElementById('cardInner').classList.remove('flipped');
+  document.getElementById('selfAssess').style.display = 'none';
+  flipped = false;
+  document.getElementById('cardCounter').textContent = (idx + 1) + ' / ' + deck.length;
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx >= deck.length - 1;
+}
+
+function flipCard() {
+  if (!flipped) {
+    document.getElementById('cardInner').classList.add('flipped');
+    document.getElementById('selfAssess').style.display = 'flex';
+    flipped = true;
+  }
+}
+
+function assess(gotIt) {
+  total++;
+  if (gotIt) knew++;
+  nextCard();
+}
+
+function nextCard() {
+  if (idx < deck.length - 1) {
+    idx++;
+    showCard();
+    updateProgress();
+  } else {
+    total++;
+    showDone();
+  }
+}
+
+function prevCard() {
+  if (idx > 0) {
+    idx--;
+    showCard();
+    updateProgress();
+  }
+}
+
+function updateProgress() {
+  const pct = deck.length ? ((idx / deck.length) * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = idx + ' / ' + deck.length + ' cards';
+}
+
+function showDone() {
+  document.getElementById('cardWrap').style.display = 'none';
+  document.getElementById('selfAssess').style.display = 'none';
+  document.getElementById('cardCounter').textContent = '';
+  const pct = total > 0 ? Math.round((knew / total) * 100) : 0;
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = deck.length + ' / ' + deck.length + ' cards';
+  document.getElementById('doneScore').textContent = pct + '%';
+  const messages = [
+    pct >= 90 ? 'Excellent grasp of the material. You see the OS clearly.' :
+    pct >= 70 ? 'Solid understanding. A few dimensions worth revisiting.' :
+    pct >= 50 ? 'Good start. Run it again with the harder cards.' :
+    'The system is complex. Keep experimenting — that\'s the point.'
+  ];
+  document.getElementById('doneMessage').textContent = messages[0];
+  document.getElementById('doneScreen').style.display = 'block';
+}
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') {
+    if (!flipped) flipCard(); else nextCard();
+  } else if (e.key === 'ArrowLeft') {
+    prevCard();
+  } else if (e.key === 'g' || e.key === 'G') {
+    if (flipped) assess(true);
+  } else if (e.key === 'r' || e.key === 'R') {
+    if (flipped) assess(false);
+  }
+});
+
+// Init
+buildDeck('all');
+</script>
+</body>
+</html>
